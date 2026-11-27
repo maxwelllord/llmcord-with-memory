@@ -4,3 +4,4 @@ openai
 pyyaml
 anthropic
 mcp
+numpy

@@ -138,6 +138,27 @@ interjection_prompt: |
 
 embedding_model: openrouter/openai/text-embedding-3-small
 
+# Memory sweep: after a context gap, summarise the previous session into memory.json and rewrite
+# core_memory.md. Set to false when using raw_rag below (core_memory.md is then only edited by hand).
+memory_sweep_enabled: true
+
+# Raw-RAG: retrieve verbatim excerpts of past conversation instead of summarised memories.
+# Records every message in allowed channels to memory/transcript.jsonl (backfilled from Discord history
+# on first start), embeds overlapping windows of messages, and attaches the most relevant ones to each
+# message. Uses embedding_model. Rollback: enabled: false + memory_sweep_enabled: true.
+raw_rag:
+  enabled: false
+  window_messages: 6        # messages per embedded window
+  stride: 3                 # a new window starts every N messages
+  split_gap_minutes: 120    # windows never span a silence longer than this
+  top_k_dense: 30           # candidates by cosine similarity
+  top_k_final: 5            # excerpts attached to the message
+  rerank_model:             # e.g. openrouter/anthropic/claude-haiku-4.5; blank = take top_k_final by cosine
+  max_excerpt_tokens: 2500  # cap on attached excerpt text
+  show_retrieval_line: true # post "-# 📜 3 excerpts: Nov 24, Nov 19" (also toggled per channel by /memories)
+  include_legacy_memories: false  # also attach old memory.json memories during the transition
+  backfill_channel_ids: []  # limit backfill to these channel/category IDs; empty = all allowed channels
+
 system_prompt: |
   You are {bot_name}. You are responding to messages within a private discord channel, this is not an "assistant" context. Keep your messages brief and conversational, unless you think the context demands verbosity. Avoid sycophancy and obsequiousness.
 
